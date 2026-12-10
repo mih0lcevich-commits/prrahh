@@ -6,53 +6,114 @@ namespace CyberpunkRpg
     {
         static void Main(string[] args)
         {
-            const int MaxBioShield = 100;         
-            const int SecurityDroneDamage = 25;   
+            const int MaxBioShield = 100;
+            const int MaxTurns = 50;
 
-            string netrunnerAlias = "Ghost_Prakh"; 
-            int currentShield = MaxBioShield;     
-            int netbax = 250;                     
+            string netrunnerAlias = "Ghost_Prakh";
+            int currentShield = MaxBioShield;
+            int netbax = 250;
+            int droneHp = 80;
+            int droneDamage = 25;
+            int turnCount = 0;
+            bool isRunning = true;
 
             Console.WriteLine("##################################################");
-            Console.WriteLine("       ОБХОД СИСТЕМЫ // КИБЕР-ДЕКА АКТИВИРОВАНА   ");
+            Console.WriteLine("   ОБХОД СИСТЕМЫ // КИБЕР-ДЕКА АКТИВИРОВАНА v0.2 ");
             Console.WriteLine("##################################################");
-            Console.WriteLine($" [Юзер: {netrunnerAlias}] | [Щит: {currentShield}/{MaxBioShield} HP] | [Баланс: {netbax} баксиков]");
-            Console.WriteLine("##################################################");
-            Console.WriteLine("Взлом терминала Арасаки обнаружен!");
-            Console.WriteLine("Из вентиляции вылетел Дрон-охотник.");
-            Console.WriteLine("1 — Перегрузить процессор дрона вирусом (Атака)");
-            Console.WriteLine("2 — Включить маскировку и разорвать связь (Побег)");
-            Console.Write("\nВыберите протокол (введите цифру): ");
 
-            string? playerInput = Console.ReadLine();
-            int selectedProtocol;
-            bool isProtocolValid = int.TryParse(playerInput, out selectedProtocol);
-
-            Console.WriteLine("\n##################################################");
-
-            if (isProtocolValid && selectedProtocol == 1)
+            while (isRunning && currentShield > 0 && droneHp > 0 && turnCount < MaxTurns)
             {
-                currentShield = currentShield - SecurityDroneDamage;
+                turnCount++;
+                Console.WriteLine($"\n--- Ход #{turnCount} ---");
+                Console.WriteLine($"[Юзер: {netrunnerAlias}] | [Щит: {currentShield}/{MaxBioShield} HP] | [Баланс: {netbax} netbax] | [Дрон: {droneHp} HP]");
+                Console.WriteLine("1 — Протокол 'Вирус' (Атака на 35 урона)");
+                Console.WriteLine("2 — Протокол 'Патч' (Восстановить +30 HP за 50 netbax)");
+                Console.WriteLine("3 — Протокол 'Маскировка' (Уклонение и смена позиции)");
+                Console.WriteLine("q или exit — Завершить сессию и выйти");
+                Console.Write("Введите команду: ");
 
-                Console.WriteLine("Протокол 'Вирус' запущен! Дрон взорвался.");
-                Console.WriteLine($"Но перед отключением он успел нанести вам {SecurityDroneDamage} урона.");
-                Console.WriteLine($"Статус био-щита: {currentShield} HP");
-            }
-            else if (isProtocolValid && selectedProtocol == 2)
-            {
-                Console.WriteLine("Маскировка активна. Сессия успешно закрыта в даркнете.");
-            }
-            else
-            {
-                Console.WriteLine("Ошибка ввода! Система зависла из-за некорректной команды.");
-                Console.WriteLine("Дрон воспользовался этим и ударил вас током на 10 HP.");
-                
-                currentShield = currentShield - 10;
-                Console.WriteLine($"Статус био-щита: {currentShield} HP");
+                string input = (Console.ReadLine() ?? "").Trim().ToLower();
+
+                switch (input)
+                {
+                    case "1":
+                        droneHp -= 35;
+                        if (droneHp < 0)
+                        {
+                            droneHp = 0;
+                        }
+                        Console.WriteLine($"Вирус сработал! Здоровье дрона: {droneHp} HP.");
+
+                        if (droneHp > 0)
+                        {
+                            currentShield -= droneDamage;
+                            Console.WriteLine($"Дрон-охотник атакует в ответ на {droneDamage} урона!");
+                        }
+                        break;
+
+                    case "2":
+                        if (netbax >= 50)
+                        {
+                            netbax -= 50;
+                            currentShield += 30;
+                            if (currentShield > MaxBioShield)
+                            {
+                                currentShield = MaxBioShield;
+                            }
+                            Console.WriteLine($"Щит восстановлен! Текущий щит: {currentShield}/{MaxBioShield} HP. Остаток: {netbax} netbax.");
+                        }
+                        else
+                        {
+                            Console.WriteLine("Недостаточно netbax для лечения (нужно 50)!");
+                        }
+                        currentShield -= droneDamage;
+                        Console.WriteLine($"Пока вы чинили щит, дрон нанёс {droneDamage} урона!");
+                        break;
+
+                    case "3":
+                        Console.WriteLine("Маскировка активна! Вы уклонились от атаки дрона в этом ходу.");
+                        break;
+
+                    case "q":
+                    case "exit":
+                        isRunning = false;
+                        Console.WriteLine("Выход из сети по команде пользователя...");
+                        break;
+
+                    default:
+                        Console.WriteLine("Неизвестная команда! Введите 1, 2, 3 или q.");
+                        continue;
+                }
+
+                // Проверка граничного условия для здоровья
+                if (currentShield < 0)
+                {
+                    currentShield = 0;
+                }
+
+                // Проверка состояния героя (if - else if - else)
+                if (currentShield <= 0)
+                {
+                    Console.WriteLine("\n[ПОРАЖЕНИЕ] Био-щит разрушен! Связь с кибер-декой потеряна.");
+                }
+                else if (currentShield < 30)
+                {
+                    Console.WriteLine("[ВНИМАНИЕ] Критический уровень био-щита (ниже 30%)! Рекомендуется протокол 'Патч'.");
+                }
+                else
+                {
+                    Console.WriteLine("[СТАТУС] Системы кибер-деки работают в штатном режиме.");
+                }
             }
 
-            Console.WriteLine("##################################################");
-            Console.WriteLine("Сессия завершена. Нажмите Enter для выхода...");
+            if (droneHp <= 0)
+            {
+                netbax += 150;
+                Console.WriteLine($"\n[ПОБЕДА] Дрон-охотник уничтожен! Начислено 150 netbax. Итоговый баланс: {netbax} netbax.");
+            }
+
+            Console.WriteLine($"\nИтог партии: ходов сделано — {turnCount}, финальный щит — {currentShield} HP, баланс — {netbax} netbax.");
+            Console.WriteLine("Нажмите Enter для закрытия...");
             Console.ReadLine();
         }
     }
